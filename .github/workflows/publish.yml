@@ -1,0 +1,36 @@
+name: Publish
+on:
+  schedule:
+  - cron: 0,30 * * * *
+  workflow_dispatch: {}
+permissions:
+  contents: write
+  issues: write
+concurrency:
+  group: engine-writes
+  cancel-in-progress: false
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      IG_ACCESS_TOKEN: "${{ secrets.IG_ACCESS_TOKEN }}"
+      IG_USER_ID: "${{ secrets.IG_USER_ID }}"
+      GITHUB_TOKEN: "${{ secrets.GITHUB_TOKEN }}"
+    steps:
+    - uses: actions/checkout@v5
+      with:
+        ref: main
+    - uses: actions/setup-python@v6
+      with:
+        python-version: '3.12'
+    - run: python -m pip install -q -r requirements.txt
+    - name: Check secrets
+      run: "test -n \"$IG_ACCESS_TOKEN\" && test -n \"$IG_USER_ID\" || { echo \"::error::Add IG_ACCESS_TOKEN and IG_USER_ID secrets\"; exit 1; }"
+    - name: Schedule approved posts
+      run: python -m engine.schedule
+    - name: Publish due post
+      run: python -m engine.publish
+    - name: Alert on failure
+      if: failure()
+      run: "python -c \"from engine.common import alert; alert('Publishing run failed', 'See ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}')\""

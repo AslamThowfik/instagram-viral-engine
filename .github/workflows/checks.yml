@@ -1,0 +1,26 @@
+name: Batch checks
+on:
+  pull_request: {}
+  workflow_dispatch: {}
+permissions:
+  contents: read
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+    - uses: actions/checkout@v5
+    - uses: actions/setup-python@v6
+      with:
+        python-version: '3.12'
+    - run: python -m pip install -q -r requirements.txt
+    - name: Lint posts
+      run: python -m engine.lint
+    - name: Render preview
+      run: python -m engine.render --all --sheet preview.jpg
+    - name: Unit tests
+      run: python -m unittest discover -s tests -v
+    - uses: actions/upload-artifact@v4
+      with:
+        name: preview
+        path: preview.jpg
