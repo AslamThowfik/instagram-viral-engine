@@ -40,7 +40,7 @@ def main():
     lines += ["", "## Average score by pillar", "| Pillar | Posts | Avg score |", "| --- | --- | --- |"]
     for p, v in sorted(by_pillar.items(), key=lambda x: -avg(x[1])): lines.append(f"| {p} | {len(v)} | {avg(v):.3f} |")
     lines += ["", "Small samples are noisy. Schedule changes are proposed for your approval, never applied automatically."]
-    out = ROOT / "reports" / f"{t}.md"; out.write_text("\n".join(lines) + "\n", encoding="utf-8")
+    out = ROOT / "reports" / f"{t}.md"; out.parent.mkdir(exist_ok=True); out.write_text("\n".join(lines) + "\n", encoding="utf-8")
     git_commit(f"Weekly report {t}", [out])
     alert(f"Weekly report ready {t}", f"See reports/{t}.md", label="report")
     print(out)

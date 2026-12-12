@@ -22,7 +22,16 @@ def main():
                 alert("Instagram token expires soon", f"The token expires in {left.days} days. Update the IG_ACCESS_TOKEN secret before then.")
         else: print("token has no expiry date")
     except ApiError as e:
-        alert("Instagram token check failed", str(e))
+        # debug_token needs an app token or the app's owner/developer. If that is refused,
+        # check that the token works at all instead; expiry then can't be read.
+        if e.body.get("error", {}).get("code") != 100:
+            alert("Instagram token check failed", str(e))
+        else:
+            try:
+                me = api("GET", os.environ["IG_USER_ID"], {"fields": "id,username"})
+                print(f"token works for @{me.get('username')}; expiry date not readable with this token")
+            except ApiError as e2:
+                alert("Instagram token is not working", f"Publishing will fail until the IG_ACCESS_TOKEN secret is replaced. {e2}")
     failed = [r["post_id"] for r in rows if r["status"] == "Failed"]
     if failed: alert("Posts failed to publish", "Failed: " + ", ".join(failed))
     stuck = [r["post_id"] for r in rows if r["status"] == "Publishing"]

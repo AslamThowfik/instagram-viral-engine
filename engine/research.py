@@ -26,7 +26,7 @@ def main():
                          "first_line": (m.get("caption") or "").split("\n")[0][:120], "permalink": m.get("permalink")})
     if not rows: print("no research rows (add competitors in config/settings.yml)"); return
     rows.sort(key=lambda r: -(r["eng_per_1k_followers"] or 0))
-    out = ROOT / "content" / "research" / f"{now().date().isoformat()}.csv"
+    out = ROOT / "content" / "research" / f"{now().date().isoformat()}.csv"; out.parent.mkdir(parents=True, exist_ok=True)
     with open(out, "w", encoding="utf-8", newline="") as f:
         w = csv.DictWriter(f, fieldnames=list(rows[0])); w.writeheader(); w.writerows(rows)
     git_commit("Weekly competitor research", [out]); print(out)
