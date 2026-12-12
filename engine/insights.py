@@ -23,6 +23,7 @@ def post_metrics(media_id):
     return out
 
 def append(path, fields, rows):
+    path.parent.mkdir(parents=True, exist_ok=True)
     new = not path.exists()
     with open(path, "a", encoding="utf-8", newline="") as f:
         w = csv.DictWriter(f, fieldnames=fields)
