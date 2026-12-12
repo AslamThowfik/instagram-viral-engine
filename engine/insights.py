@@ -2,7 +2,7 @@
 Usage: python -m engine.insights"""
 import csv, os
 from datetime import datetime
-from engine.common import ROOT, load_posts, now, api, ApiError, git_commit
+from engine.common import require_instagram, ROOT, load_posts, now, api, ApiError, git_commit
 
 METRICS = ["reach", "saved", "shares", "likes", "comments", "total_interactions", "views", "profile_visits", "follows"]
 MFILE, AFILE = ROOT / "data" / "metrics.csv", ROOT / "data" / "account.csv"
@@ -30,6 +30,7 @@ def append(path, fields, rows):
         w.writerows(rows)
 
 def main():
+    require_instagram()
     ig = os.environ["IG_USER_ID"]; t = now()
     acct = api("GET", ig, {"fields": "username,followers_count,media_count"})
     append(AFILE, ["date", "username", "followers", "media_count"],

@@ -40,6 +40,13 @@ def publish_caption(r):
     parts = [r["caption"].strip(), r["cta"].strip(), r["hashtags"].strip()]
     return "\n\n".join(p for p in parts if p)
 
+def require_instagram():
+    """Exit quietly (success) until the Instagram secrets are added, so an unconfigured
+    repo does not produce failed runs every 30 minutes."""
+    if not os.environ.get("IG_ACCESS_TOKEN") or not os.environ.get("IG_USER_ID"):
+        print("Instagram secrets not set yet (IG_ACCESS_TOKEN, IG_USER_ID). Nothing to do.")
+        raise SystemExit(0)
+
 # ---------- Graph API ----------
 class ApiError(Exception):
     def __init__(self, status, body):

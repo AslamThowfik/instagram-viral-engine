@@ -4,9 +4,10 @@ duplicate captions, batch completed.
 Usage: python -m engine.health"""
 import os
 from datetime import datetime, timedelta, timezone
-from engine.common import load_posts, settings, now, api, ApiError, alert, publish_caption
+from engine.common import require_instagram, load_posts, settings, now, api, ApiError, alert, publish_caption
 
 def main():
+    require_instagram()
     cfg = settings(); a = cfg["alerts"]; t = now(); rows = load_posts(); problems = []
     token = os.environ["IG_ACCESS_TOKEN"]
     try:

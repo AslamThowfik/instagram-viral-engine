@@ -4,11 +4,12 @@ writes content/research/YYYY-MM-DD.csv with engagement per follower and posting 
 Usage: python -m engine.research"""
 import csv, os
 from datetime import datetime
-from engine.common import ROOT, settings, now, tz, api, ApiError, git_commit
+from engine.common import require_instagram, ROOT, settings, now, tz, api, ApiError, git_commit
 
 FIELDS = "business_discovery.username({u}){{username,followers_count,media.limit(25){{caption,like_count,comments_count,timestamp,media_type,permalink}}}}"
 
 def main():
+    require_instagram()
     cfg = settings(); ig = os.environ["IG_USER_ID"]; rows = []
     for u in cfg.get("competitors") or []:
         try:

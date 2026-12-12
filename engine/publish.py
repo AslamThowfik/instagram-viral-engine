@@ -5,7 +5,7 @@
 Usage: python -m engine.publish"""
 import os, sys, time
 from datetime import datetime, timedelta
-from engine.common import (ROOT, POSTS, load_posts, save_posts, settings, now, api, ApiError,
+from engine.common import (require_instagram, ROOT, POSTS, load_posts, save_posts, settings, now, api, ApiError,
                            publish_caption, git_commit, alert)
 
 def image_url(r):
@@ -76,6 +76,7 @@ ROWS = []
 
 def main():
     global ROWS
+    require_instagram()
     cfg = settings(); ig = os.environ["IG_USER_ID"]
     ROWS = load_posts()
     changed = reconcile(ROWS, ig)
