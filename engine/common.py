@@ -46,6 +46,18 @@ def require_instagram():
     if not os.environ.get("IG_ACCESS_TOKEN") or not os.environ.get("IG_USER_ID"):
         print("Instagram secrets not set yet (IG_ACCESS_TOKEN, IG_USER_ID). Nothing to do.")
         raise SystemExit(0)
+    # Secrets pasted with a trailing space/newline break the Authorization header.
+    os.environ["IG_ACCESS_TOKEN"] = os.environ["IG_ACCESS_TOKEN"].strip()
+    os.environ["IG_USER_ID"] = os.environ["IG_USER_ID"].strip()
+    if instagram_login_token() and not os.environ.get("GRAPH_BASE"):
+        # Tokens from "API setup with Instagram login" (IGAA...) only work on graph.instagram.com,
+        # and address the account by its Instagram-login user_id.
+        os.environ["GRAPH_BASE"] = settings().get("instagram_login_api_base", "https://graph.instagram.com/v26.0")
+        uid = api("GET", "me", {"fields": "user_id,username"}).get("user_id")
+        if uid: os.environ["IG_USER_ID"] = str(uid)
+
+def instagram_login_token():
+    return os.environ.get("IG_ACCESS_TOKEN", "").strip().startswith("IG")
 
 # ---------- Graph API ----------
 class ApiError(Exception):
