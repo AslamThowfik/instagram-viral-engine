@@ -4,13 +4,20 @@ duplicate captions, batch completed.
 Usage: python -m engine.health"""
 import os
 from datetime import datetime, timedelta, timezone
-from engine.common import require_instagram, load_posts, settings, now, api, ApiError, alert, publish_caption
+from engine.common import require_instagram, instagram_login_token, load_posts, settings, now, api, ApiError, alert, publish_caption
 
 def main():
     require_instagram()
     cfg = settings(); a = cfg["alerts"]; t = now(); rows = load_posts(); problems = []
     token = os.environ["IG_ACCESS_TOKEN"]
-    try:
+    if instagram_login_token():
+        try:
+            me = api("GET", "me", {"fields": "user_id,username"})
+            print(f"token works for @{me.get('username')} (Instagram login); expiry date not readable")
+        except ApiError as e2:
+            alert("Instagram token is not working", f"Publishing will fail until the IG_ACCESS_TOKEN secret is replaced. {e2}")
+    else:
+      try:
         dbg = api("GET", "debug_token", {"input_token": token}).get("data", {})
         if not dbg.get("is_valid", True):
             alert("Instagram token is invalid", "Publishing will fail. Create a new long-lived token and update the IG_ACCESS_TOKEN secret.")
@@ -21,17 +28,17 @@ def main():
             if left < timedelta(days=a["token_warn_days"]):
                 alert("Instagram token expires soon", f"The token expires in {left.days} days. Update the IG_ACCESS_TOKEN secret before then.")
         else: print("token has no expiry date")
-    except ApiError as e:
-        # debug_token needs an app token or the app's owner/developer. If that is refused,
-        # check that the token works at all instead; expiry then can't be read.
-        if e.body.get("error", {}).get("code") != 100:
-            alert("Instagram token check failed", str(e))
-        else:
-            try:
-                me = api("GET", os.environ["IG_USER_ID"], {"fields": "id,username"})
-                print(f"token works for @{me.get('username')}; expiry date not readable with this token")
-            except ApiError as e2:
-                alert("Instagram token is not working", f"Publishing will fail until the IG_ACCESS_TOKEN secret is replaced. {e2}")
+      except ApiError as e:
+          # debug_token needs an app token or the app's owner/developer. If that is refused,
+          # check that the token works at all instead; expiry then can't be read.
+          if e.body.get("error", {}).get("code") != 100:
+              alert("Instagram token check failed", str(e))
+          else:
+              try:
+                  me = api("GET", os.environ["IG_USER_ID"], {"fields": "id,username"})
+                  print(f"token works for @{me.get('username')}; expiry date not readable with this token")
+              except ApiError as e2:
+                  alert("Instagram token is not working", f"Publishing will fail until the IG_ACCESS_TOKEN secret is replaced. {e2}")
     failed = [r["post_id"] for r in rows if r["status"] == "Failed"]
     if failed: alert("Posts failed to publish", "Failed: " + ", ".join(failed))
     stuck = [r["post_id"] for r in rows if r["status"] == "Publishing"]
