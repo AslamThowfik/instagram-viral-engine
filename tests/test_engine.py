@@ -64,6 +64,7 @@ class EngineTests(unittest.TestCase):
         os.environ["ENGINE_NOW"] = iso; publish.main(); return common.load_posts()
 
     def test_schedule_rotation_balances_slots(self):
+        self.cfg["schedule"].update(posts_per_day=2, slots=["08:00", "12:30", "18:30", "21:30"], rotation=[[0, 2], [1, 3], [0, 3], [1, 2]])
         rows = make_rows(28); schedule.assign(rows, self.cfg, common.now().replace(year=2026, month=12, day=19))
         from collections import Counter
         c = Counter(r["slot_at"][11:16] for r in rows)
