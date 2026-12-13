@@ -4,12 +4,12 @@ timezone_offset: "+05:30"
 api_base: "https://graph.facebook.com/v26.0"
 
 schedule:
-  # 14-day experiment: 2 posts a day rotating 4 slots (each slot used 7 times).
+  # 3 posts a day at the person's chosen times (7 AM, 1 PM, 8 PM IST), set 13 Dec 2026.
   # Set test_start (YYYY-MM-DD) when you approve go-live. Empty = nothing is scheduled.
   test_start: "2026-12-13"
-  posts_per_day: 2
-  slots: ["08:00", "12:30", "18:30", "21:30"]
-  rotation: [[0, 2], [1, 3], [0, 3], [1, 2]]
+  posts_per_day: 3
+  slots: ["07:00", "13:00", "20:00"]
+  rotation: [[0, 1, 2]]
   # A post is published only if its slot is in the past and no older than this.
   max_late_minutes: 180
 
