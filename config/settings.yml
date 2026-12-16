@@ -27,6 +27,6 @@ lint:
   max_caption_chars: 2200
   max_hashtags: 5
   banned_chars: ["—", "–"]
-  allowed_words: ["1%", "1percentdaily", "dailyonepercentmindset", "2026", "2027", "to-do", "warm-ups", "ok"]
+  allowed_words: ["1%", "1percentdaily", "dailyonepercentmindset", "2026", "2027", "to-do", "warm-ups", "ok", "overthinking"]
 
 competitors: []   # Instagram usernames (business/creator accounts) for Business Discovery research
